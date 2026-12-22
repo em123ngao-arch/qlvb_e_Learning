@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: elearning_dev
+      POSTGRES_USER: elearning_dev
+      POSTGRES_PASSWORD: elearning_local_only
+      POSTGRES_INITDB_ARGS: "--locale-provider=icu --icu-locale=vi-VN --locale=C.UTF-8"
+    ports:
+      - "127.0.0.1:${ELEARNING_DB_PORT:-55432}:5432"
+    volumes:
+      - elearning_local_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U elearning_dev -d elearning_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  elearning_local_pgdata:
