@@ -49,6 +49,7 @@ pnpm test:backend
 
 ## Tài liệu & Phân công nhóm 5 thành viên
 
+- Đặc tả SRS & Quy trình Nghiệp vụ tổng thể: [docs/SRS_ELEARNING.md](docs/SRS_ELEARNING.md)
 - Tổng quan & bảng phân công 5 người: [docs/README.md](docs/README.md)
 - Quy trình Git & cài đặt cho thành viên: [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md)
 - Mẫu nhận định nghiệp vụ trước khi code: [docs/MODULE_SPEC_TEMPLATE.md](docs/MODULE_SPEC_TEMPLATE.md)

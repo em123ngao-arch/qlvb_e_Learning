@@ -1,6 +1,10 @@
 # Tài Liệu Hệ Thống & Phân Công Nhóm 5 Thành Viên — ITC E-Learning
 
-Thư mục `docs/` chứa toàn bộ quy chuẩn kỹ thuật, quy trình Git và tài liệu đặc tả từng phân hệ để **5 thành viên** phối hợp phát triển **Giai đoạn 2 (Nghiệp vụ E-Learning)** trên nền tảng Giai đoạn 1 đã hoàn thiện.
+Thư mục `docs/` chứa toàn bộ tài liệu **SRS & Quy trình nghiệp vụ**, quy chuẩn kỹ thuật, quy trình Git và đặc tả từng phân hệ để **5 thành viên** phối hợp phát triển **Giai đoạn 2 (Nghiệp vụ E-Learning)** trên nền tảng Giai đoạn 1 đã hoàn thiện.
+
+- **Tài liệu SRS & Quy trình Nghiệp vụ tổng thể:** [SRS_ELEARNING.md](SRS_ELEARNING.md)
+- **Quy trình Git & Cài đặt Local:** [GIT_WORKFLOW.md](GIT_WORKFLOW.md)
+- **Mẫu điền nhận định nghiệp vụ:** [MODULE_SPEC_TEMPLATE.md](MODULE_SPEC_TEMPLATE.md)
 
 ---
 
