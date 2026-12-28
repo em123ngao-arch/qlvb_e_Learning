@@ -44,14 +44,14 @@
 
 ---
 
-## 5. Ma trận Phân quyền theo 4 Vai trò
+## 5. Ma trận Phân quyền theo 3 Vai trò
 
-| Hành động | `ADMIN` | `QLDT` | `GV` | `HV` | Ghi chú lọc dữ liệu (Row-level) |
-|---|---|---|---|---|---|
-| Xem danh sách | x | x | ... | ... | VD: GV chỉ thấy khóa mình dạy; HV chỉ thấy khóa đang mở |
-| Thêm mới | x | ... | ... | ... | ... |
-| Sửa | x | ... | ... | ... | ... |
-| Xóa | x | ... | ... | ... | ... |
+| Hành động | `ADMIN` | `GV` | `HV` | Ghi chú lọc dữ liệu (Row-level) |
+|---|---|---|---|---|
+| Xem danh sách | x | ... | ... | VD: GV chỉ thấy khóa mình dạy; HV chỉ thấy khóa đang mở |
+| Thêm mới | x | ... | ... | ... |
+| Sửa | x | ... | ... | ... |
+| Xóa | x | ... | ... | ... |
 
 ---
 

@@ -1,7 +1,7 @@
 # Phân Hệ 3 — Chương Mục & Bài Giảng Đa Phương Tiện (`lessons`)
 
-- **Phụ trách:** Thành viên 3
-- **Trạng thái:** `[ ] Chờ thành viên nhận định chi tiết & Nhóm trưởng duyệt`
+- **Phụ trách:** Thành viên 3 — **`Lâm Chí Vĩ`** (`lamchivi`)
+- **Trạng thái:** `[ ] Sẵn sàng code (đã có FK courses.Course và 4 quyền *_lesson trong rbac_seed.py — hạn PR BE T7 02/01/2027)`
 
 ---
 
@@ -10,36 +10,44 @@ Xây dựng cấu trúc nội dung học tập bên trong mỗi Khóa học (**K
 
 ---
 
-## 2. Đề xuất khung dữ liệu để thành viên nhận định (Cần chốt trước khi code)
+## 2. Khung dữ liệu chuẩn (Đã chốt `on_delete=PROTECT`)
 
 ### Khóa ngoại phụ thuộc
-- **`course`** → `ForeignKey("courses.Course", on_delete=models.CASCADE)` *(Phối hợp chốt tên model `Course` với Thành viên 2 trước khi tạo migration)*
+- **`course`** → `ForeignKey("courses.Course", on_delete=models.PROTECT)` *(không dùng `CASCADE` để tránh xóa nhầm mất toàn bộ bài giảng)*
 - **`nguoi_tao`** → `ForeignKey("accounts.Employee", on_delete=models.SET_NULL, null=True)`
 
-### Bảng đề xuất trong `backend/apps/lessons/models.py`
-1. **`Chapter` (Chương mục):** `course (*)`, `tieu_de (*)`, `thu_tu (*)` (số nguyên dương, unique trong cùng `course`)
+### Bảng trong `backend/apps/lessons/models.py`
+1. **`Chapter` (Chương mục):** `course (*)` (`PROTECT`), `tieu_de (*)`, `thu_tu (*)` (số nguyên dương, unique trong cùng `course`)
 2. **`Lesson` (Bài giảng):**
-   - `chapter (*)` (FK `Chapter`)
+   - `chapter (*)` (FK `Chapter`, `on_delete=models.PROTECT`)
    - `tieu_de (*)`
    - `loai_noi_dung (*)` (`VIDEO`, `PDF`, `SLIDE`, `TEXT`)
    - `noi_dung_text` (nếu là bài đọc)
    - `tep_dinh_kem` (`FileField` lưu theo `<module>/YYYY/MM/DD/<uuid>.<ext>` dưới `MEDIA_ROOT`)
-   - `url_video_ngoai` (tùy chọn link video)
+   - `url_video_ngoai` (tùy chọn link video ngoài — khuyến khích dùng khi demo nhẹ máy)
    - `thoi_luong_phut` (số phút ước lượng)
    - `thu_tu (*)`
    - `is_preview` (cho phép xem thử trước khi ghi danh hay không)
 
 ---
 
-## 3. Việc thành viên cần nhận định và trả lời trước khi code
-1. **Định dạng & giới hạn file upload:**
-   - Video cho phép `.mp4`, `.webm` tối đa bao nhiêu MB? Tài liệu cho phép `.pdf`, `.pptx`, `.docx` tối đa bao nhiêu MB?
-   - Kiểm tra cả định dạng lẫn dung lượng ở Backend (trả 400 nếu sai), không chỉ kiểm tra ở HTML `<input accept>`.
-2. **Quyền truy cập tệp bài giảng:**
-   - Học viên chưa ghi danh khóa học có được tải/xem trực tiếp link file bài giảng không (trừ bài `is_preview=True`)? Nên trả file qua API view kiểm quyền thay vì expose URL `/media/` tự do.
-3. **Sắp xếp & Xóa:**
-   - Quy tắc đánh số thứ tự tự động (`max + 1`) giống `Position` / `DonVi` trong nền tảng.
-   - Chặn xóa Chương nếu còn Bài giảng, hoặc cho xóa kèm xác nhận?
-4. **File dự kiến tạo:**
+## 3. Quy tắc nghiệp vụ đã chốt (SRS v1.2)
+1. **Định dạng & giới hạn file upload (bắt buộc validate ở Backend):**
+   - Video: `.mp4`, `.webm` tối đa **`100MB`** (hoặc dùng `url_video_ngoai` để tiết kiệm dung lượng ở MVP).
+   - Tài liệu: `.pdf`, `.pptx`, `.docx` tối đa **`20MB`**.
+   - Sai định dạng hoặc vượt dung lượng trả `400 Bad Request`; đổi tên file sang UUID theo ngày khi lưu.
+2. **Quyền truy cập tệp bài giảng & Object-level Permission:**
+   - Trả file/stream qua **API endpoint có kiểm quyền**, không expose URL `/media/` tự do.
+   - `HV` chỉ xem/tải bài giảng khi có `Enrollment` trạng thái `DANG_HOC` hoặc `HOAN_THANH` của khóa đó (trừ bài `is_preview=True`).
+   - `GV` chỉ thêm/sửa/xóa/xem quản trị chương mục và bài giảng thuộc **khóa do chính mình phụ trách** (`course.giang_vien_id == request.user.id`).
+   - `ADMIN` toàn quyền trên mọi khóa học.
+3. **Thứ tự học, Đánh số & Xóa:**
+   - **Học tự do ở MVP:** Không khóa tuần tự bài 1 xong mới mở bài 2 để dễ kiểm thử & demo.
+   - Đánh số thứ tự `thu_tu` tự động (`max + 1`) giống `Position` / `DonVi` trong nền tảng, chặn trùng `thu_tu` trong cùng khóa/chương.
+   - **Chặn xóa `Chapter`** khi còn `Lesson`; **chặn xóa `Lesson`** khi đã có `LessonProgress` (bảo toàn dữ liệu học tập).
+   - Khi thêm `Lesson` mới vào khóa đang `DANG_MO`, chỉ tính lại `%` tiến độ cho các `Enrollment` đang `DANG_HOC`; học viên đã `HOAN_THANH` trước đó giữ nguyên trạng thái.
+4. **Quyền RBAC đã nạp sẵn trong `rbac_seed.py` (`0005_seed_phase2_permissions`):**
+   - `view_lesson`, `add_lesson`, `change_lesson`, `delete_lesson` *(dùng trực tiếp, không cần sửa `rbac_seed.py`)*.
+5. **File dự kiến tạo:**
    - Backend: `backend/apps/lessons/` (`models.py`, `serializers.py`, `views.py`, `urls.py`, `tests.py`)
    - Frontend: `frontend/src/pages/lessons/` (hoặc component tích hợp vào màn hình chi tiết Khóa học + trang trình chiếu bài học `LessonPlayerPage.tsx`)

@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from accounts.models import Position
+from courses.models import Course, CourseCategory
 from organizations.models import DonVi, KhoiKhuVuc
 
 
@@ -37,3 +38,30 @@ class DashboardTests(TestCase):
         self.assertEqual(res.data["kpis"]["totalUnits"], 1)
         self.assertEqual(res.data["kpis"]["totalPositions"], 1)
         self.assertEqual(res.data["kpis"]["totalCourses"], 0)
+
+        # Tạo 1 khóa DANG_MO và 1 khóa NHAP: user thường chỉ đếm khóa DANG_MO, superuser đếm cả 2
+        cat = CourseCategory.objects.create(ten="CNTT", thu_tu_hien_thi=1)
+        Course.objects.create(
+            ma_khoa_hoc="DASH-01",
+            ten="Khóa đang mở",
+            danh_muc=cat,
+            don_vi=self.unit,
+            giang_vien=self.user,
+            trang_thai=Course.Status.DANG_MO,
+        )
+        Course.objects.create(
+            ma_khoa_hoc="DASH-02",
+            ten="Khóa nháp",
+            danh_muc=cat,
+            don_vi=self.unit,
+            giang_vien=self.user,
+            trang_thai=Course.Status.NHAP,
+        )
+
+        res_viewer = self.client.get("/api/dashboard/overview/")
+        self.assertEqual(res_viewer.data["kpis"]["totalCourses"], 1)
+
+        self.user.is_superuser = True
+        self.user.save(update_fields=["is_superuser"])
+        res_admin = self.client.get("/api/dashboard/overview/")
+        self.assertEqual(res_admin.data["kpis"]["totalCourses"], 2)

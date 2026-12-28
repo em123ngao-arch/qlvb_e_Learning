@@ -33,7 +33,6 @@ pnpm dev
 
 Tài khoản mẫu sau khi `pnpm bootstrap` (mật khẩu đọc từ biến môi trường hoặc giá trị dev mặc định trong `.env.example`):
 - Quản trị hệ thống: `admin` / `Admin@123456`
-- Quản lý đào tạo: `qldt_demo` / `Demo@123456`
 - Giảng viên: `giangvien_demo` / `Demo@123456`
 - Học viên: `hocvien_demo` / `Demo@123456`
 

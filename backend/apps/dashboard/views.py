@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from accounts.models import Employee, Position
 from accounts.serializers import EmployeeSerializer
+from courses.views import visible_courses_queryset
 from organizations.models import DonVi, KhoiKhuVuc
 
 
@@ -40,6 +41,7 @@ def dashboard_overview_view(request):
         .order_by("-created_at", "-id")[:5]
     )
     recent_employees = EmployeeSerializer(recent_employees_qs, many=True, context={"request": request}).data
+    visible_courses_count = visible_courses_queryset(request.user).count()
 
     return Response(
         {
@@ -48,7 +50,7 @@ def dashboard_overview_view(request):
                 "totalUnits": units_qs.count(),
                 "totalRegions": KhoiKhuVuc.objects.count(),
                 "totalPositions": positions_qs.count(),
-                "totalCourses": 0,
+                "totalCourses": visible_courses_count,
             },
             "employeesByUnit": [
                 {"id": item["id"], "name": item["ten"], "count": item["staffCount"]}

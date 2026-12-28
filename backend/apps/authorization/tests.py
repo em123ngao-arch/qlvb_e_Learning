@@ -83,6 +83,14 @@ class RbacTests(TestCase):
         res_del_busy = self.client.delete(f"/api/roles/{role_id}/")
         self.assertEqual(res_del_busy.status_code, status.HTTP_400_BAD_REQUEST)
 
+        # Only 3 standard groups exist (ADMIN, GV, HV) and QLDT is removed
+        standard_codes = set(
+            GroupInfo.objects.exclude(ma_nhom_quyen__isnull=True)
+            .exclude(ma_nhom_quyen="")
+            .values_list("ma_nhom_quyen", flat=True)
+        )
+        self.assertEqual(standard_codes, {"ADMIN", "GV", "HV"})
+
         # Cannot delete or remove admin perms from ADMIN standard group
         admin_group_id = GroupInfo.objects.get(ma_nhom_quyen="ADMIN").id
         res_del_std = self.client.delete(f"/api/roles/{admin_group_id}/")
@@ -93,3 +101,42 @@ class RbacTests(TestCase):
             format="json",
         )
         self.assertEqual(res_strip.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_phase2_elearning_permissions_seeded_by_role(self):
+        expected_phase2 = {
+            "view_course",
+            "add_course",
+            "change_course",
+            "delete_course",
+            "view_lesson",
+            "add_lesson",
+            "change_lesson",
+            "delete_lesson",
+            "view_enrollment",
+            "add_enrollment",
+            "approve_enrollment",
+            "delete_enrollment",
+            "manage_quiz",
+            "view_quiz_scores",
+            "take_quiz",
+        }
+        existing_codes = set(Permission.objects.filter(codename__in=expected_phase2).values_list("codename", flat=True))
+        self.assertEqual(existing_codes, expected_phase2)
+
+        admin_group = Group.objects.get(pk=GroupInfo.objects.get(ma_nhom_quyen="ADMIN").id)
+        gv_group = Group.objects.get(pk=GroupInfo.objects.get(ma_nhom_quyen="GV").id)
+        hv_group = Group.objects.get(pk=GroupInfo.objects.get(ma_nhom_quyen="HV").id)
+
+        admin_codes = set(admin_group.permissions.values_list("codename", flat=True))
+        gv_codes = set(gv_group.permissions.values_list("codename", flat=True))
+        hv_codes = set(hv_group.permissions.values_list("codename", flat=True))
+
+        self.assertTrue(expected_phase2.issubset(admin_codes))
+        self.assertTrue({"view_course", "add_course", "change_course", "add_lesson", "manage_quiz", "view_quiz_scores"}.issubset(gv_codes))
+        self.assertNotIn("delete_course", gv_codes)
+        self.assertNotIn("approve_enrollment", gv_codes)
+        self.assertNotIn("take_quiz", gv_codes)
+        self.assertTrue({"view_course", "view_lesson", "view_enrollment", "add_enrollment", "take_quiz"}.issubset(hv_codes))
+        self.assertNotIn("add_course", hv_codes)
+        self.assertNotIn("manage_quiz", hv_codes)
+

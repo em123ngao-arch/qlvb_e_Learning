@@ -1,7 +1,7 @@
 # Phân Hệ 1 — Nền Tảng Hệ Thống & Dashboard Tổng Hợp
 
 - **Phụ trách:** Nhóm trưởng (`em123ngao-arch`)
-- **Trạng thái:** Đã hoàn thiện Giai đoạn 1 (Baseline) — tiếp tục nâng cấp Dashboard & điều phối tích hợp ở Giai đoạn 2.
+- **Trạng thái:** Đã hoàn thiện Giai đoạn 1 (Baseline), nạp đủ 38 quyền RBAC GĐ2 (`0005_seed_phase2_permissions`), triển khai Phân hệ `courses` & nối KPI `totalCourses` thật trên Dashboard — tiếp tục review/merge PR và tổng hợp số liệu từ `lessons`, `enrollments`, `assessments`.
 
 ---
 
@@ -9,7 +9,7 @@
 
 | App Backend | URL Prefix | Trang Frontend | Mô tả |
 |---|---|---|---|
-| `authorization` | `/api/roles/`, `/api/permissions/`, `/api/auth/me/permissions/` | `/roles` | RBAC theo `codename`, ma trận phân quyền theo module, 4 nhóm chuẩn (`ADMIN`, `QLDT`, `GV`, `HV`) |
+| `authorization` | `/api/roles/`, `/api/permissions/`, `/api/auth/me/permissions/` | `/roles` | RBAC theo `codename`, ma trận phân quyền theo module, 3 nhóm chuẩn (`ADMIN`, `GV`, `HV`) |
 | `organizations` | `/api/organizations/regions/`, `/api/organizations/units/` | `/organizations` | Cơ cấu 2 cấp Khối → Đơn vị/Phòng ban, tự sinh STT, ẩn/hiện nội bộ (`is_public`), xuất Excel |
 | `accounts` (Position) | `/api/positions/` | `/positions` | Danh mục chức vụ theo STT ưu tiên, tải file mẫu & import Excel |
 | `accounts` (Employee & Auth) | `/api/auth/`, `/api/accounts/employees/` | `/login`, `/employees`, `/profile` | JWT Auth, Custom User `Employee`, kiêm nhiệm, che năm sinh `dd/mm/----`, reset password + audit, import/export Excel |

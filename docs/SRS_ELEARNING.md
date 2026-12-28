@@ -3,7 +3,8 @@
 
 - **Mã dự án / Kho lưu trữ:** `github.com/em123ngao-arch/qlvb_e_Learning`
 - **Môn học:** Đồ án Lập trình Web Python & Django (ITC)
-- **Phiên bản tài liệu:** `1.0` (Cập nhật ngày `22/12/2026`)
+- **Phiên bản tài liệu:** `1.2` (Cập nhật ngày `26/12/2026` — chuẩn hóa 3 nhóm quyền `ADMIN`, `GV`, `HV`, chốt quy tắc nghiệp vụ MVP & `on_delete=PROTECT`)
+- **Lộ trình thực hiện:** [ROADMAP.md](ROADMAP.md) (Rút gọn 3 tuần code, Feature Freeze `16/01/2027`)
 - **Nhóm thực hiện:** Nhóm 5 thành viên (Nhóm trưởng: `em123ngao-arch`)
 - **Trạng thái triển khai:**
   - **Giai đoạn 1 (Nền tảng & Tổ chức):** Đã hoàn thành 100% mã nguồn & kiểm thử (`main`, `staging`).
@@ -33,8 +34,7 @@ Xây dựng nền tảng **ITC E-Learning** phục vụ đào tạo trực tuy�
 | **CBNV** | Cán bộ nhân viên (`accounts.Employee`, đồng thời là Custom User Model). |
 | **RBAC** | Role-Based Access Control — Phân quyền dựa trên nhóm vai trò và `codename`. |
 | **AuthN / AuthZ** | Authentication (Xác thực danh tính) / Authorization (Phân quyền thao tác). |
-| **ADMIN** | Nhóm Quản trị hệ thống. |
-| **QLDT** | Nhóm Quản lý đào tạo. |
+| **ADMIN** | Nhóm Quản trị hệ thống (đảm nhận quản trị tổ chức, phân quyền và điều phối đào tạo). |
 | **GV** | Nhóm Giảng viên. |
 | **HV** | Nhóm Học viên / Chuyên viên. |
 
@@ -48,36 +48,50 @@ Xây dựng nền tảng **ITC E-Learning** phục vụ đào tạo trực tuy�
 | **GĐ2 (E-Learning)** | `assessments` — Ngân hàng câu hỏi, Thi trắc nghiệm & Chấm điểm | Thành viên 5 (Bảo Duy) | Đặc tả chuẩn bị code |
 | **GĐ2 (Tích hợp)** | Nâng cấp Dashboard số liệu E-Learning thật, review PR & kiểm thử liên phân hệ | Thành viên 1 (Nhóm trưởng) | Kế hoạch tích hợp cuối |
 
+### 1.4. Phạm vi Ngoài MVP (Không làm trong đợt 3 tuần GĐ2)
+Các hạng mục sau được **chủ đích để ngoài phạm vi MVP** để đảm bảo hoàn thành đúng tiến độ Feature Freeze `16/01/2027`:
+- Tự đăng ký tài khoản công khai bên ngoài, trường Mã sinh viên / Lớp riêng (định hướng MVP là đào tạo nội bộ CBNV).
+- Import câu hỏi trắc nghiệm từ Excel (làm nếu dư thời gian sau `16/01`), sinh bộ câu hỏi ngẫu nhiên riêng từng lượt thi, streaming video lớn (HLS).
+- Thông báo email, hạn nộp khóa học theo deadline, cấp chứng chỉ PDF, khóa học tuần tự bắt buộc bài 1 → bài 2.
+- Giao diện tự chỉnh sửa thông tin liên hệ trên `ProfilePage.tsx` (API Backend đã sẵn sàng, nối UI ở đợt hoàn thiện nếu dư giờ).
+
 ---
 
 ## 2. TÁC NHÂN (ACTORS) & MA TRẬN PHÂN QUYỀN RBAC
 
 ### 2.1. Mô tả các Tác nhân (Actors)
-1. **Quản trị hệ thống (`ADMIN` / Superuser):** Quản lý toàn bộ cơ cấu Khối/Đơn vị, Chức vụ, Hồ sơ CBNV, Đặt lại mật khẩu, Phân quyền RBAC, và toàn quyền giám sát dữ liệu E-Learning.
-2. **Quản lý đào tạo (`QLDT`):** Quản lý danh mục khóa học, tạo khóa học mới, phân công Giảng viên, duyệt ghi danh học viên (cá nhân hoặc theo Phòng ban), xem thống kê tiến độ và bảng điểm toàn hệ thống.
-3. **Giảng viên (`GV`):** Chỉnh sửa mô tả khóa học được phân công, biên soạn Chương mục & Bài giảng (upload Video/PDF/Slide), quản lý Ngân hàng câu hỏi, tạo Bài kiểm tra và theo dõi tiến độ/điểm số học viên trong khóa mình dạy.
-4. **Học viên / Chuyên viên (`HV`):** Xem danh sách khóa học đang mở, đăng ký/vào học khóa học đã ghi danh, xem Video/PDF/Slide, đánh dấu hoàn thành bài giảng, làm bài thi trắc nghiệm, xem kết quả thi cá nhân và tự cập nhật thông tin liên hệ cá nhân.
+1. **Quản trị hệ thống (`ADMIN` / Superuser):** Quản lý toàn bộ cơ cấu Khối/Đơn vị, Chức vụ, Hồ sơ CBNV, Đặt lại mật khẩu, Phân quyền RBAC; đồng thời phụ trách quản trị đào tạo (quản lý danh mục khóa học, tạo/gán/đổi Giảng viên, xuất bản hoặc đóng/xóa khóa học, phê duyệt ghi danh `CHO_DUYET → DANG_HOC`, gán học viên theo cá nhân hoặc Phòng ban, giám sát thống kê tiến độ và bảng điểm toàn hệ thống).
+2. **Giảng viên (`GV`):** Tự tạo khóa học nháp (`NHAP`, hệ thống tự gán `giang_vien = chính mình`), chỉnh sửa khóa học được phân công, biên soạn Chương mục & Bài giảng (upload Video/PDF/Slide), quản lý Ngân hàng câu hỏi, tạo Bài kiểm tra và theo dõi tiến độ/điểm số học viên **chỉ trong khóa mình dạy**.
+3. **Học viên / Chuyên viên (`HV`):** Xem danh sách khóa học `DANG_MO`, tự đăng ký (vào `CHO_DUYET`) và vào học khóa học đã được duyệt (`DANG_HOC`), xem Video/PDF/Slide (học tự do), đánh dấu hoàn thành bài giảng, làm bài thi trắc nghiệm, xem kết quả thi cá nhân.
 
 ### 2.2. Phân biệt Xác thực (Authentication) & Phân quyền (Authorization)
 - **Xác thực (`AuthN`):** Trả lời câu hỏi *"Bạn là ai?"*. Thực hiện tại `POST /api/auth/login/` qua tên đăng nhập hoặc email + mật khẩu; thành công trả về JWT `access` (hạn 8 giờ) và `refresh` (hạn 7 ngày). Sai thông tin hoặc chưa có token trả `401 Unauthorized`.
 - **Phân quyền (`AuthZ`):** Trả lời câu hỏi *"Bạn được làm gì?"*. Thực hiện trên mọi API thông qua `RbacBackend` và `require_permission("<codename>")` (kiểm tra `codename` trần không phụ thuộc `app_label`). Thiếu quyền trả `403 Forbidden`.
 
 ### 2.3. Ma trận Phân quyền Tổng hợp
-| Phân hệ | Quyền (`codename`) | `ADMIN` | `QLDT` | `GV` | `HV` |
-|---|---| :---: | :---: | :---: | :---: |
-| **Phòng ban** | `view_donvi`, `export_donvi` | x | x | x (view/export) | x (view) |
-| **Phòng ban** | `add_donvi`, `change_donvi`, `delete_donvi` | x | x (add/change) | — | — |
-| **Chức vụ** | `view_chucvu` | x | x | x | x |
-| **Chức vụ** | `add_chucvu`, `change_chucvu`, `delete_chucvu`, `import_chucvu` | x | x (add/change) | — | — |
-| **CBNV** | `view_list_cbnv`, `change_self_cbnv` | x | x | x | x |
-| **CBNV** | `view_full_cbnv`, `export_cbnv` | x | x | — | — |
-| **CBNV** | `add_cbnv`, `change_full_cbnv`, `delete_cbnv`, `import_cbnv`, `approve_password_reset_cbnv` | x | — | — | — |
-| **Phân quyền** | `view_nhomquyen`, `add_nhomquyen`, `change_nhomquyen`, `delete_nhomquyen` | x (bắt buộc) | — | — | — |
-| **Khóa học** | `view_course` | x | x | x | x |
-| **Khóa học** | `add_course`, `change_course`, `delete_course` | x | x | x (chỉ khóa mình dạy) | — |
-| **Bài giảng** | `view_lesson`, `add_lesson`, `change_lesson`, `delete_lesson` | x | x | x (khóa mình dạy) | x (view khóa đã ghi danh) |
-| **Ghi danh** | `view_enrollment`, `add_enrollment`, `approve_enrollment`, `delete_enrollment` | x | x | x (view khóa mình dạy) | x (tự đăng ký & xem của mình) |
-| **Trắc nghiệm** | `manage_quiz`, `view_quiz_scores`, `take_quiz` | x | x | x (`manage_quiz`, `view_quiz_scores`) | x (`take_quiz`) |
+> *Ghi chú triển khai:* Các quyền thuộc 4 phân hệ nền và 4 quyền `*_course` đã được seed sẵn trong `backend/apps/authorization/rbac_seed.py` (Giai đoạn 1); các quyền chi tiết của `lessons`, `enrollments`, `assessments` sẽ được từng thành viên bổ sung vào `rbac_seed.py` kèm migration ở Giai đoạn 2.
+
+| Phân hệ | Quyền (`codename`) | `ADMIN` | `GV` | `HV` |
+|---|---| :---: | :---: | :---: |
+| **Phòng ban** | `view_donvi`, `export_donvi` | x | x (view/export) | x (view) |
+| **Phòng ban** | `add_donvi`, `change_donvi`, `delete_donvi` | x | — | — |
+| **Chức vụ** | `view_chucvu` | x | x | x |
+| **Chức vụ** | `add_chucvu`, `change_chucvu`, `delete_chucvu`, `import_chucvu` | x | — | — |
+| **CBNV** | `view_list_cbnv`, `change_self_cbnv` | x | x | x |
+| **CBNV** | `view_full_cbnv`, `export_cbnv` | x | — | — |
+| **CBNV** | `add_cbnv`, `change_full_cbnv`, `delete_cbnv`, `import_cbnv`, `approve_password_reset_cbnv` | x | — | — |
+| **Phân quyền** | `view_nhomquyen`, `add_nhomquyen`, `change_nhomquyen`, `delete_nhomquyen` | x (bắt buộc) | — | — |
+| **Khóa học** | `view_course` | x | x | x |
+| **Khóa học** | `add_course`, `change_course`, `delete_course` | x | x (add/change khóa mình dạy) | — |
+| **Bài giảng** | `view_lesson`, `add_lesson`, `change_lesson`, `delete_lesson` | x | x (khóa mình dạy) | x (view khóa đã ghi danh) |
+| **Ghi danh** | `view_enrollment`, `add_enrollment`, `approve_enrollment`, `delete_enrollment` | x | x (view khóa mình dạy) | x (tự đăng ký & xem của mình) |
+| **Trắc nghiệm** | `manage_quiz`, `view_quiz_scores`, `take_quiz` | x | x (`manage_quiz`, `view_quiz_scores`) | x (`take_quiz`) |
+
+### 2.4. Kiểm soát Quyền theo Phạm vi Sở hữu (Object-level Permission)
+RBAC theo `codename` chỉ trả lời *"được dùng chức năng này không"*; tại mọi View Giai đoạn 2, Backend **bắt buộc** kiểm tra thêm quyền sở hữu bản ghi:
+- **`GV`:** Chỉ xem/sửa khóa học, chương mục, bài giảng, danh sách học viên, câu hỏi, bài kiểm tra và bảng điểm thuộc **khóa do chính mình phụ trách** (`course.giang_vien_id == request.user.id`). Cấm thao tác chéo sang khóa của Giảng viên khác (`403 Forbidden`).
+- **`HV`:** Chỉ xem/tải bài giảng của khóa có `Enrollment` hợp lệ (`DANG_HOC` hoặc `HOAN_THANH`, trừ bài `is_preview=True`); chỉ xem/cập nhật `Enrollment`, `LessonProgress` và `QuizAttempt` của **chính mình** (`hoc_vien_id == request.user.id`).
+- **`ADMIN`:** Toàn quyền trên mọi khóa học và dữ liệu đào tạo.
 
 ---
 
@@ -87,9 +101,9 @@ Xây dựng nền tảng **ITC E-Learning** phục vụ đào tạo trực tuy�
 
 ```mermaid
 flowchart LR
-    A["GĐ1: Quản trị Tổ chức (Khối -> Đơn vị -> Chức vụ -> CBNV)"] --> B["GĐ2: QLDT/Admin tạo Khóa học & Gán Giảng viên"]
+    A["GĐ1: Quản trị Tổ chức (Khối -> Đơn vị -> Chức vụ -> CBNV)"] --> B["GĐ2: Admin/GV tạo Khóa học (GV tạo NHAP) & Admin xuất bản"]
     B --> C["Giảng viên tạo Chương mục & Upload Bài giảng (Video/PDF/Slide)"]
-    C --> D["Học viên đăng ký hoặc được gán Ghi danh vào Khóa học"]
+    C --> D["HV tự đăng ký (CHO_DUYET) / Admin duyệt hoặc gán thẳng DANG_HOC"]
     D --> E["Học viên học bài & Hệ thống cập nhật Tiến độ (%)"]
     E --> F["Học viên làm Bài kiểm tra trắc nghiệm"]
     F --> G["Server chấm điểm tự động & Xét hoàn thành khóa học"]
@@ -132,8 +146,8 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> NHAP: Tạo khóa học mới
-    NHAP --> DANG_MO: Xuất bản khóa học
+    [*] --> NHAP: Admin hoặc GV tạo khóa học mới
+    NHAP --> DANG_MO: Admin xuất bản khóa học
     DANG_MO --> DA_DONG: Kết thúc / Đóng đăng ký
     DA_DONG --> DANG_MO: Mở lại khóa học
 ```
@@ -142,8 +156,8 @@ stateDiagram-v2
 stateDiagram-v2
     direction LR
     [*] --> CHO_DUYET: Học viên tự đăng ký
-    [*] --> DANG_HOC: QLDT/Admin gán trực tiếp
-    CHO_DUYET --> DANG_HOC: QLDT/Admin phê duyệt
+    [*] --> DANG_HOC: Admin gán trực tiếp
+    CHO_DUYET --> DANG_HOC: Admin phê duyệt
     CHO_DUYET --> DA_HUY: Từ chối / Học viên hủy
     DANG_HOC --> HOAN_THANH: Tiến độ = 100% và Đạt bài kiểm tra
     DANG_HOC --> DA_HUY: Hủy ghi danh
@@ -186,12 +200,12 @@ sequenceDiagram
 |---|---|---|---|
 | **UC-01** | Đăng nhập, Làm mới phiên & Đăng xuất | Tất cả | Hỗ trợ đăng nhập bằng `username` hoặc `email`; chặn tài khoản `NGHI_VIEC`/`is_active=False`; tự động refresh token khi `401`; đăng xuất đưa `refresh_token` vào `token_blacklist`. |
 | **UC-02** | Quản lý Hồ sơ cá nhân & Đổi mật khẩu | Tất cả | Xem hồ sơ bản thân, đổi mật khẩu yêu cầu xác thực `old_password` và kiểm tra độ mạnh mật khẩu. |
-| **UC-03** | Quản lý Khối/Khu vực (Cấp 1) | `ADMIN`, `QLDT` | CRUD Khối, tự động xếp cuối (`max + 1`) nếu bỏ trống `thu_tu_hien_thi`; chống trùng tên (không phân biệt hoa/thường); **chặn xóa** nếu còn Đơn vị trực thuộc. |
-| **UC-04** | Quản lý Đơn vị/Phòng ban (Cấp 2) & Xuất Excel | `ADMIN`, `QLDT`, `GV`, `HV` | CRUD Đơn vị gắn vào Khối; tự động sinh `stt_uu_tien` (`max + 1`) an toàn đồng thời (`select_for_update`); validate SĐT Việt Nam; ẩn bản ghi `is_public=False` với người không có `change_donvi`; **chặn xóa** nếu còn CBNV hoặc kiêm nhiệm; xuất danh bạ `.xlsx` theo bộ lọc hoặc checkbox. |
-| **UC-05** | Quản lý Danh mục Chức vụ & Import Excel | `ADMIN`, `QLDT` | CRUD Chức vụ theo `display_order` duy nhất; ẩn/tô màu chức vụ nội bộ; tải file mẫu `.xlsx`; import hàng loạt kiểm tra và báo lỗi từng dòng; **chặn xóa** nếu đang có CBNV sử dụng. |
+| **UC-03** | Quản lý Khối/Khu vực (Cấp 1) | `ADMIN` | CRUD Khối, tự động xếp cuối (`max + 1`) nếu bỏ trống `thu_tu_hien_thi`; chống trùng tên (không phân biệt hoa/thường); **chặn xóa** nếu còn Đơn vị trực thuộc. |
+| **UC-04** | Quản lý Đơn vị/Phòng ban (Cấp 2) & Xuất Excel | `ADMIN`, `GV`, `HV` | CRUD Đơn vị gắn vào Khối; tự động sinh `stt_uu_tien` (`max + 1`) an toàn đồng thời (`select_for_update`); validate SĐT Việt Nam; ẩn bản ghi `is_public=False` với người không có `change_donvi`; **chặn xóa** nếu còn CBNV hoặc kiêm nhiệm; xuất danh bạ `.xlsx` theo bộ lọc hoặc checkbox. |
+| **UC-05** | Quản lý Danh mục Chức vụ & Import Excel | `ADMIN` | CRUD Chức vụ theo `display_order` duy nhất; ẩn/tô màu chức vụ nội bộ; tải file mẫu `.xlsx`; import hàng loạt kiểm tra và báo lỗi từng dòng; **chặn xóa** nếu đang có CBNV sử dụng. |
 | **UC-06** | Quản lý Hồ sơ CBNV | `ADMIN`, Tất cả (xem/tự sửa) | Sắp xếp theo `don_vi__stt_uu_tien` → `chuc_vu__display_order` → `ho_ten`; lọc theo Đơn vị (gồm cả kiêm nhiệm), Chức vụ, Trạng thái; gán nhiều đơn vị/chức vụ kiêm nhiệm (`EmployeeAssignment`). |
 | **UC-07** | Bảo mật & Quản trị Tài khoản CBNV | `ADMIN` | Che năm sinh thành `dd/mm/----` với người xem khác (chỉ chủ tài khoản thấy đủ ngày sinh); ẩn cột Nhóm quyền khi thiếu `view_full_cbnv`; cấp mật khẩu tạm 1 lần khi tạo; Admin đặt lại mật khẩu phải chọn lý do lưu vào `EmployeePasswordResetAudit`; xóa CBNV bắt buộc xác thực mật khẩu của Admin, chặn tự xóa mình hoặc xóa Superuser cuối cùng. |
-| **UC-08** | Import / Export Excel CBNV | `ADMIN`, `QLDT` (export) | Tải mẫu `.xlsx`, import hàng loạt trong transaction (báo lỗi theo dòng nếu sai ngày sinh, email trùng, sai Khối/Đơn vị/Chức vụ); xuất danh bạ CBNV gom nhóm theo Khối → Đơn vị. |
+| **UC-08** | Import / Export Excel CBNV | `ADMIN` | Tải mẫu `.xlsx`, import hàng loạt trong transaction (báo lỗi theo dòng nếu sai ngày sinh, email trùng, sai Khối/Đơn vị/Chức vụ); xuất danh bạ CBNV gom nhóm theo Khối → Đơn vị. |
 | **UC-09** | Quản lý Nhóm quyền & Ma trận Phân quyền | `ADMIN` | CRUD nhóm quyền tùy chỉnh; bảo vệ nhóm chuẩn (không sửa tên/xóa); chặn xóa nhóm đang có thành viên; ma trận checkbox gom theo `module_ten`; bắt buộc `ADMIN` luôn giữ nhóm quyền `*_nhomquyen` và cấm gán quyền này cho nhóm khác. |
 
 ### 4.2. Phân hệ Nghiệp vụ E-Learning (Giai đoạn 2 — Đặc tả cho 4 thành viên)
@@ -199,31 +213,31 @@ sequenceDiagram
 #### Module A: Khóa học & Danh mục (`courses` — Thành viên 2)
 | Mã UC | Tên Use Case | Tác nhân | Tiền điều kiện | Luồng chính & Ràng buộc |
 |---|---|---|---|---|
-| **UC-10** | Quản lý Danh mục khóa học | `ADMIN`, `QLDT` | Đã đăng nhập, có quyền quản trị khóa học | Thêm/Sửa/Xóa danh mục (`CourseCategory`); kiểm tra trùng tên; chặn xóa nếu đang có khóa học thuộc danh mục. |
-| **UC-11** | Tạo & Cập nhật Khóa học | `ADMIN`, `QLDT`, `GV` (sửa khóa mình dạy) | Đã có `DonVi` và `Employee` làm Giảng viên | Nhập `ma_khoa_hoc` (unique), `ten`, `danh_muc`, `don_vi`, `giang_vien`, `mo_ta`, `anh_bia` (ảnh `<= 2MB`). Chỉ `ADMIN`/`QLDT` được đổi giảng viên hoặc xóa khóa; chặn xóa khóa đã có `Chapter` hoặc `Enrollment` (chỉ cho chuyển sang `DA_DONG`). |
-| **UC-12** | Tra cứu & Xem chi tiết Khóa học | Tất cả | Đã đăng nhập, có quyền `view_course` | Tìm theo mã/tên khóa học, lọc theo danh mục, đơn vị, trạng thái; phân trang 10 dòng. `HV` chỉ xem khóa `DANG_MO`. |
+| **UC-10** | Quản lý Danh mục khóa học | `ADMIN` | Đã đăng nhập, có quyền quản trị khóa học | Thêm/Sửa/Xóa danh mục (`CourseCategory`); kiểm tra trùng tên; chặn xóa nếu đang có khóa học thuộc danh mục. |
+| **UC-11** | Tạo & Cập nhật Khóa học | `ADMIN`, `GV` | Đã có `DonVi` và `Employee` làm Giảng viên | Nhập `ma_khoa_hoc` (unique), `ten`, `danh_muc`, `don_vi`, `giang_vien`, `mo_ta`, `anh_bia` (ảnh `<= 2MB`). `GV` được tự tạo khóa mới ở trạng thái **`NHAP`** (tự gán `giang_vien = request.user`) và sửa khóa mình dạy. Chỉ `ADMIN` được đổi `giang_vien`, xuất bản `NHAP → DANG_MO` hoặc xóa khóa; chặn xóa khóa đã có `Chapter`, `Enrollment`, `Question` hoặc `Quiz` (chỉ cho chuyển sang `DA_DONG`). |
+| **UC-12** | Tra cứu & Xem chi tiết Khóa học | Tất cả | Đã đăng nhập, có quyền `view_course` | Tìm theo mã/tên khóa học, lọc theo danh mục, đơn vị, trạng thái; phân trang 10 dòng. `HV` chỉ xem khóa `DANG_MO`. `GV` chỉ xem khóa `DANG_MO` và khóa nháp do mình dạy. |
 
 #### Module B: Chương mục & Bài giảng (`lessons` — Thành viên 3)
 | Mã UC | Tên Use Case | Tác nhân | Tiền điều kiện | Luồng chính & Ràng buộc |
 |---|---|---|---|---|
-| **UC-13** | Quản lý Chương mục (`Chapter`) | `ADMIN`, `QLDT`, `GV` (khóa mình dạy) | Khóa học đã tồn tại | Tạo/Sửa/Xóa chương trong khóa học; tự động sinh `thu_tu` (`max + 1`); đảm bảo không trùng `thu_tu` trong cùng khóa. |
-| **UC-14** | Quản lý Bài giảng & Upload học liệu | `ADMIN`, `QLDT`, `GV` (khóa mình dạy) | Chương đã tồn tại | Thêm/Sửa/Xóa bài giảng (`VIDEO`, `PDF`, `SLIDE`, `TEXT`). Validate file phía Backend: Video `.mp4/.webm` (`<= 100MB`), Tài liệu `.pdf/.pptx/.docx` (`<= 20MB`), lưu tên UUID theo ngày. |
-| **UC-15** | Trình chiếu & Tải tài liệu bài giảng | `HV` (đã ghi danh), `GV`, `QLDT`, `ADMIN` | Bài giảng tồn tại; `HV` phải có `Enrollment` hợp lệ (hoặc bài `is_preview=True`) | Trả stream/file qua endpoint có kiểm quyền; không public thô đường dẫn tệp nhạy cảm. |
+| **UC-13** | Quản lý Chương mục (`Chapter`) | `ADMIN`, `GV` (khóa mình dạy) | Khóa học đã tồn tại | Tạo/Sửa/Xóa chương trong khóa học; tự động sinh `thu_tu` (`max + 1`); đảm bảo không trùng `thu_tu` trong cùng khóa; chặn xóa chương khi còn `Lesson`. |
+| **UC-14** | Quản lý Bài giảng & Upload học liệu | `ADMIN`, `GV` (khóa mình dạy) | Chương đã tồn tại | Thêm/Sửa/Xóa bài giảng (`VIDEO`, `PDF`, `SLIDE`, `TEXT`). Validate file phía Backend: Video `.mp4/.webm` (`<= 100MB`, hỗ trợ thêm `url_video_ngoai`), Tài liệu `.pdf/.pptx/.docx` (`<= 20MB`), lưu tên UUID theo ngày. Chặn xóa bài đã có `LessonProgress`. |
+| **UC-15** | Trình chiếu & Tải tài liệu bài giảng | `HV` (đã ghi danh), `GV`, `ADMIN` | Bài giảng tồn tại; `HV` phải có `Enrollment` hợp lệ (`DANG_HOC`/`HOAN_THANH`) hoặc bài `is_preview=True` | Trả stream/file qua endpoint có kiểm quyền; không public thô đường dẫn tệp nhạy cảm. **Học tự do ở MVP** (không khóa tuần tự bài 1 → bài 2). |
 
 #### Module C: Lớp học, Ghi danh & Tiến độ (`enrollments` — Thành viên 4)
 | Mã UC | Tên Use Case | Tác nhân | Tiền điều kiện | Luồng chính & Ràng buộc |
 |---|---|---|---|---|
-| **UC-16** | Đăng ký & Gán học viên vào Khóa học | `HV` (tự đăng ký), `QLDT`, `ADMIN` | Khóa học ở trạng thái `DANG_MO` | `HV` tự đăng ký (vào `CHO_DUYET` hoặc `DANG_HOC`); `QLDT`/`ADMIN` có thể gán 1 học viên hoặc **gán hàng loạt theo `DonVi` (Phòng ban)**, tự bỏ qua người đã ghi danh. |
-| **UC-17** | Phê duyệt / Hủy ghi danh & Xuất Excel | `ADMIN`, `QLDT` | Bản ghi `Enrollment` tồn tại | Duyệt yêu cầu `CHO_DUYET` → `DANG_HOC` (lưu `nguoi_duyet`), hủy ghi danh, xuất danh sách học viên & tiến độ ra `.xlsx`. |
-| **UC-18** | Ghi nhận hoàn thành bài & Tính tiến độ | `HV` | `Enrollment` đang ở trạng thái `DANG_HOC` | `HV` đánh dấu hoàn thành bài giảng → tạo/cập nhật `LessonProgress`, tự động tính `tien_do_phan_tram = completed / total * 100`. Nếu đạt `100%` (và qua bài thi bắt buộc nếu có) thì chuyển `HOAN_THANH`. |
+| **UC-16** | Đăng ký & Gán học viên vào Khóa học | `HV` (tự đăng ký), `ADMIN` | Khóa học ở trạng thái `DANG_MO` | `HV` tự đăng ký **luôn vào `CHO_DUYET`**. `ADMIN` gán 1 học viên hoặc **gán hàng loạt theo `DonVi` (Phòng ban)** vào thẳng **`DANG_HOC`**, tự bỏ qua người đã ghi danh. |
+| **UC-17** | Phê duyệt / Hủy ghi danh & Xuất Excel | `ADMIN` | Bản ghi `Enrollment` tồn tại | Duyệt yêu cầu `CHO_DUYET` → `DANG_HOC` (lưu `nguoi_duyet`), hủy ghi danh (`HV` chỉ tự hủy được khi còn `CHO_DUYET`), xuất danh sách học viên & tiến độ ra `.xlsx`. |
+| **UC-18** | Ghi nhận hoàn thành bài & Tính tiến độ | `HV` | `Enrollment` đang ở trạng thái `DANG_HOC` | `HV` đánh dấu hoàn thành bài giảng → tạo/cập nhật `LessonProgress`, tự động tính `tien_do_phan_tram = completed / total * 100`. Chỉ chuyển `HOAN_THANH` khi **`100%` bài giảng VÀ đạt mọi `Quiz` có `is_required=True`** (nếu không có Quiz bắt buộc thì chỉ cần `100%`). Khi thêm bài giảng mới vào khóa, chỉ tính lại `%` cho `DANG_HOC` (giữ nguyên `HOAN_THANH` cũ). |
 
 #### Module D: Ngân hàng câu hỏi & Kiểm tra trắc nghiệm (`assessments` — Thành viên 5 / Bảo Duy)
 | Mã UC | Tên Use Case | Tác nhân | Tiền điều kiện | Luồng chính & Ràng buộc |
 |---|---|---|---|---|
-| **UC-19** | Quản lý Ngân hàng câu hỏi & Import Excel | `ADMIN`, `QLDT`, `GV` (khóa mình dạy) | Khóa học tồn tại | Tạo/Sửa/Xóa câu hỏi 4 lựa chọn (`A`/`B`/`C`/`D`), mức độ (`DE`/`TRUNG_BINH`/`KHO`), hỗ trợ import hàng loạt từ mẫu Excel. |
-| **UC-20** | Tạo & Xuất bản Bài kiểm tra (`Quiz`) | `ADMIN`, `QLDT`, `GV` (khóa mình dạy) | Đã có câu hỏi trong ngân hàng | Chọn câu hỏi thủ công hoặc ngẫu nhiên, cấu hình `thoi_gian_phut`, `diem_dat`, `so_lan_lam_toi_da`, trạng thái `is_published`. |
-| **UC-21** | Làm bài thi & Nộp bài chấm điểm tự động | `HV` | Đã ghi danh `DANG_HOC`, bài thi đã xuất bản, còn lượt làm bài | Bắt đầu tạo `QuizAttempt` (API **tuyệt đối không trả `dap_an_dung`**). Khi nộp bài, server kiểm tra quá giờ (`bat_dau_luc + thoi_gian_phut + 30s`), chấm điểm thang `10`, lưu `QuizAnswer` và xác định `dat`. |
-| **UC-22** | Xem lịch sử điểm & Xuất bảng điểm | `HV` (điểm bản thân), `GV`, `QLDT`, `ADMIN` | Đã có lượt nộp bài | `HV` chỉ xem lượt thi của mình; `GV`/`QLDT`/`ADMIN` xem toàn bộ bảng điểm của khóa và xuất file Excel. |
+| **UC-19** | Quản lý Ngân hàng câu hỏi | `ADMIN`, `GV` (khóa mình dạy) | Khóa học tồn tại | Tạo/Sửa/Xóa câu hỏi 4 lựa chọn (`A`/`B`/`C`/`D`), mức độ (`DE`/`TRUNG_BINH`/`KHO`). **Chặn sửa nội dung/`dap_an_dung` hoặc xóa câu hỏi đã có trong `QuizAttempt`** (chỉ cho tạo câu mới). *(Import Excel câu hỏi xếp vào nhóm mở rộng sau MVP.)* |
+| **UC-20** | Tạo & Xuất bản Bài kiểm tra (`Quiz`) | `ADMIN`, `GV` (khóa mình dạy) | Đã có câu hỏi trong ngân hàng | Chọn **bộ câu hỏi cố định** cho `Quiz` (MVP chỉ xáo trộn thứ tự hiển thị khi làm bài), cấu hình `thoi_gian_phut`, `diem_dat` (thang `10`), `so_lan_lam_toi_da`, **`is_required`** (mặc định `False`) và `is_published`. |
+| **UC-21** | Làm bài thi & Nộp bài chấm điểm tự động | `HV` | Đã ghi danh `DANG_HOC`, bài thi đã xuất bản, còn lượt làm bài | Bắt đầu tạo `QuizAttempt` (API **tuyệt đối không trả `dap_an_dung`**). Nếu đang có lượt dở dang (`nop_bai_luc=None`) và chưa quá hạn thì **trả lại đúng lượt đó** (không trừ lượt mới); nếu đã quá hạn thì tự động đóng & chấm các câu đã lưu. Khi nộp bài, server kiểm tra quá giờ (`bat_dau_luc + thoi_gian_phut + 30s`), chấm điểm thang `10`, lưu `QuizAnswer`, xác định `dat`, và kích hoạt kiểm tra `HOAN_THANH` nếu `is_required=True`. |
+| **UC-22** | Xem lịch sử điểm & Xuất bảng điểm | `HV` (điểm bản thân), `GV`, `ADMIN` | Đã có lượt nộp bài | `HV` chỉ xem lượt thi của mình; `GV`/`ADMIN` xem toàn bộ bảng điểm của khóa và xuất file Excel. |
 
 #### Module E: Dashboard Tổng hợp (`dashboard` — Nhóm trưởng nâng cấp GĐ2)
 | Mã UC | Tên Use Case | Tác nhân | Mô tả nghiệp vụ |
@@ -275,6 +289,7 @@ erDiagram
   - `accounts_password_reset_audit` (`EmployeePasswordResetAudit`)
   - `auth_group` (`ma_nhom_quyen`) & `auth_permission` (`module_ten`)
 - Các app Giai đoạn 2 (`courses`, `lessons`, `enrollments`, `assessments`) bắt buộc tạo FK trực tiếp tới `organizations.DonVi` và `accounts.Employee` (dùng `settings.AUTH_USER_MODEL`), không sao chép dữ liệu nhân sự hay đơn vị sang bảng phụ riêng.
+- Toàn bộ khóa ngoại nghiệp vụ giữa `CourseCategory`, `Course`, `Chapter`, `Lesson`, `Enrollment`, `LessonProgress`, `Question`, `Quiz`, `QuizAttempt`, `QuizAnswer`, `DonVi`, `Employee` bắt buộc dùng **`on_delete=models.PROTECT`** (chỉ trường audit `nguoi_tao`/`nguoi_duyet` được dùng `SET_NULL`).
 
 ---
 

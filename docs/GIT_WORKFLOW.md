@@ -28,7 +28,6 @@ Mở 2 terminal:
 
 Tài khoản test sẵn:
 - Quản trị hệ thống (`ADMIN`): `admin` / `Admin@123456`
-- Quản lý đào tạo (`QLDT`): `qldt_demo` / `Demo@123456`
 - Giảng viên (`GV`): `giangvien_demo` / `Demo@123456`
 - Học viên (`HV`): `hocvien_demo` / `Demo@123456`
 

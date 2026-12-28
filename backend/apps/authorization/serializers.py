@@ -7,7 +7,7 @@ ADMIN_REQUIRED_CODENAMES = ("view_nhomquyen", "add_nhomquyen", "change_nhomquyen
 
 
 def standard_code(group) -> str | None:
-    """Mã nhóm chuẩn (ADMIN, QLDT, GV, HV); None với nhóm do người dùng tự tạo."""
+    """Mã nhóm chuẩn (ADMIN, GV, HV); None với nhóm do người dùng tự tạo."""
     if group is None or group.pk is None:
         return None
     return GroupInfo.objects.filter(pk=group.pk).values_list("ma_nhom_quyen", flat=True).first() or None

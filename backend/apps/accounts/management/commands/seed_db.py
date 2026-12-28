@@ -11,6 +11,7 @@ from accounts.models import Employee, Position
 from accounts.standard_positions import ADMIN_POSITION, STANDARD_POSITIONS
 from authorization.models import GroupInfo
 from authorization.rbac_seed import sync_rbac_data
+from courses.models import Course, CourseCategory
 from organizations.models import DonVi, KhoiKhuVuc
 
 KHOI_DATA = [
@@ -34,7 +35,7 @@ class Command(BaseCommand):
     help = "Khởi tạo dữ liệu chuẩn E-Learning (Khối, Đơn vị, Chức vụ, RBAC, tài khoản mẫu)."
 
     def add_arguments(self, parser):
-        parser.add_argument("--demo-data", action="store_true", help="Tạo thêm các tài khoản mẫu QLDT, Giảng viên, Học viên.")
+        parser.add_argument("--demo-data", action="store_true", help="Tạo thêm các tài khoản mẫu Giảng viên, Học viên.")
 
     def handle(self, *args, **options):
         admin_password = os.getenv("ADMIN_PASSWORD", "").strip() or ("Admin@123456" if settings.DEBUG else "")
@@ -110,13 +111,13 @@ class Command(BaseCommand):
                 admin_user.groups.add(Group.objects.get(pk=admin_group_id))
             self.stdout.write(self.style.SUCCESS(" [OK] Admin account ready (username: admin)."))
 
-            # 5. Optional demo accounts
+            # 5. Optional demo accounts & sample E-Learning courses
             if options["demo_data"] and demo_password:
                 demos = [
-                    ("qldt_demo", "Nguyễn Minh Quản Lý", "Trưởng phòng Đào tạo", "Phòng Đào tạo", "0901000002", "QLDT", datetime.date(1988, 4, 12)),
                     ("giangvien_demo", "Trần Thị Lan Anh", "Giảng viên", "Khoa Công nghệ Thông tin", "0901000003", "GV", datetime.date(1992, 8, 20)),
                     ("hocvien_demo", "Lê Hoàng Minh", "Học viên", "Trung tâm E-Learning", "0901000004", "HV", datetime.date(2002, 11, 5)),
                 ]
+                demo_users = {}
                 for uname, full_name, pos_name, unit_name, phone, group_code, bday in demos:
                     emp = UserModel.objects.filter(username=uname).first()
                     if emp is None:
@@ -136,4 +137,79 @@ class Command(BaseCommand):
                     gid = GroupInfo.objects.filter(ma_nhom_quyen=group_code).values_list("id", flat=True).first()
                     if gid:
                         emp.groups.set([Group.objects.get(pk=gid)])
-                self.stdout.write(self.style.SUCCESS(" [OK] Demo accounts ready (qldt_demo, giangvien_demo, hocvien_demo)."))
+                    demo_users[uname] = emp
+                self.stdout.write(self.style.SUCCESS(" [OK] Demo accounts ready (giangvien_demo, hocvien_demo)."))
+
+                # 6. Sample Course Categories & Courses for E-Learning demo
+                categories_seed = [
+                    (1, "Lập trình & Phát triển phần mềm", "Các khóa học xây dựng ứng dụng Web, API, cơ sở dữ liệu và kiến trúc phần mềm."),
+                    (2, "Mạng & An toàn thông tin", "Kiến thức bảo mật hệ thống, an toàn dữ liệu và vận hành hạ tầng mạng."),
+                    (3, "Kỹ năng số & Quản trị", "Kỹ năng sử dụng công cụ số, phân tích dữ liệu và quản trị đào tạo nội bộ."),
+                ]
+                cat_map = {}
+                for order, cat_name, cat_desc in categories_seed:
+                    cat = CourseCategory.objects.filter(ten__iexact=cat_name).first()
+                    if cat is None:
+                        cat = CourseCategory.objects.create(
+                            ten=cat_name,
+                            mo_ta=cat_desc,
+                            thu_tu_hien_thi=order,
+                        )
+                    cat_map[cat_name] = cat
+
+                gv_demo = demo_users["giangvien_demo"]
+                courses_seed = [
+                    (
+                        "PY-201",
+                        "Lập trình Django REST Framework nâng cao",
+                        "Thiết kế RESTful API chuẩn bảo mật với Django, DRF, phân quyền RBAC theo vai trò và tối ưu truy vấn PostgreSQL.",
+                        "Lập trình & Phát triển phần mềm",
+                        "Khoa Công nghệ Thông tin",
+                        gv_demo,
+                        admin_user,
+                        Course.Status.DANG_MO,
+                    ),
+                    (
+                        "FE-105",
+                        "React 19 & TypeScript thực chiến",
+                        "Xây dựng giao diện quản trị hiện đại với React 19, TypeScript, Tailwind CSS, quản lý trạng thái và kiểm thử giao diện.",
+                        "Lập trình & Phát triển phần mềm",
+                        "Khoa Công nghệ Thông tin",
+                        gv_demo,
+                        admin_user,
+                        Course.Status.DANG_MO,
+                    ),
+                    (
+                        "SEC-101",
+                        "An toàn thông tin cơ bản cho CBNV",
+                        "Nhận diện rủi ro bảo mật, bảo vệ tài khoản nội bộ, phòng chống tấn công lừa đảo và quy chuẩn lưu trữ tài liệu.",
+                        "Mạng & An toàn thông tin",
+                        "Trung tâm E-Learning",
+                        admin_user,
+                        admin_user,
+                        Course.Status.DANG_MO,
+                    ),
+                    (
+                        "DB-301",
+                        "Tối ưu hóa PostgreSQL trong hệ thống thực tế",
+                        "Khóa học nháp đang biên soạn: lập chỉ mục nâng cao, phân tích EXPLAIN ANALYZE và thiết kế ràng buộc toàn vẹn dữ liệu.",
+                        "Lập trình & Phát triển phần mềm",
+                        "Khoa Công nghệ Thông tin",
+                        gv_demo,
+                        gv_demo,
+                        Course.Status.NHAP,
+                    ),
+                ]
+                for code, title, desc, cat_name, unit_name, instructor, creator, st in courses_seed:
+                    if not Course.objects.filter(ma_khoa_hoc__iexact=code).exists():
+                        Course.objects.create(
+                            ma_khoa_hoc=code,
+                            ten=title,
+                            mo_ta=desc,
+                            danh_muc=cat_map[cat_name],
+                            don_vi=donvi_map[unit_name],
+                            giang_vien=instructor,
+                            nguoi_tao=creator,
+                            trang_thai=st,
+                        )
+                self.stdout.write(self.style.SUCCESS(" [OK] Demo course categories & sample courses ready."))

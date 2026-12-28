@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "authorization",
     "organizations",
     "accounts",
+    "courses",
     "dashboard",
 ]
 

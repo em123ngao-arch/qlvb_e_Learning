@@ -29,17 +29,30 @@ STANDARD_PERMISSIONS = [
     ("Thêm nhóm quyền", "add_nhomquyen", "Phân quyền", "auth", "group"),
     ("Sửa nhóm quyền", "change_nhomquyen", "Phân quyền", "auth", "group"),
     ("Xóa nhóm quyền", "delete_nhomquyen", "Phân quyền", "auth", "group"),
-    # Giai đoạn 2: Khóa học & Bài giảng E-Learning
-    ("Xem khóa học & bài giảng", "view_course", "Khóa học & Bài giảng", "authorization", "permissioninfo"),
-    ("Tạo khóa học & bài giảng", "add_course", "Khóa học & Bài giảng", "authorization", "permissioninfo"),
-    ("Chỉnh sửa khóa học & bài giảng", "change_course", "Khóa học & Bài giảng", "authorization", "permissioninfo"),
-    ("Xóa khóa học & bài giảng", "delete_course", "Khóa học & Bài giảng", "authorization", "permissioninfo"),
+    # Giai đoạn 2: Khóa học & Danh mục
+    ("Xem khóa học & danh mục", "view_course", "Khóa học & Danh mục", "authorization", "permissioninfo"),
+    ("Tạo khóa học & danh mục", "add_course", "Khóa học & Danh mục", "authorization", "permissioninfo"),
+    ("Chỉnh sửa khóa học & danh mục", "change_course", "Khóa học & Danh mục", "authorization", "permissioninfo"),
+    ("Xóa khóa học & danh mục", "delete_course", "Khóa học & Danh mục", "authorization", "permissioninfo"),
+    # Giai đoạn 2: Bài giảng & Chương mục
+    ("Xem chương mục & bài giảng", "view_lesson", "Bài giảng & Chương mục", "authorization", "permissioninfo"),
+    ("Thêm chương mục & bài giảng", "add_lesson", "Bài giảng & Chương mục", "authorization", "permissioninfo"),
+    ("Chỉnh sửa chương mục & bài giảng", "change_lesson", "Bài giảng & Chương mục", "authorization", "permissioninfo"),
+    ("Xóa chương mục & bài giảng", "delete_lesson", "Bài giảng & Chương mục", "authorization", "permissioninfo"),
+    # Giai đoạn 2: Ghi danh & Tiến độ
+    ("Xem danh sách ghi danh & tiến độ", "view_enrollment", "Ghi danh & Tiến độ", "authorization", "permissioninfo"),
+    ("Đăng ký / gán ghi danh khóa học", "add_enrollment", "Ghi danh & Tiến độ", "authorization", "permissioninfo"),
+    ("Phê duyệt ghi danh học viên", "approve_enrollment", "Ghi danh & Tiến độ", "authorization", "permissioninfo"),
+    ("Hủy / xóa ghi danh học viên", "delete_enrollment", "Ghi danh & Tiến độ", "authorization", "permissioninfo"),
+    # Giai đoạn 2: Kiểm tra & Đánh giá
+    ("Quản lý ngân hàng câu hỏi & bài kiểm tra", "manage_quiz", "Kiểm tra & Đánh giá", "authorization", "permissioninfo"),
+    ("Xem bảng điểm & xuất kết quả kiểm tra", "view_quiz_scores", "Kiểm tra & Đánh giá", "authorization", "permissioninfo"),
+    ("Làm bài kiểm tra trực tuyến", "take_quiz", "Kiểm tra & Đánh giá", "authorization", "permissioninfo"),
 ]
 
 # Nhóm quyền chuẩn: (name, ma_nhom_quyen)
 STANDARD_GROUPS = [
     ("Quản trị hệ thống", "ADMIN"),
-    ("Quản lý đào tạo", "QLDT"),
     ("Giảng viên", "GV"),
     ("Học viên / Chuyên viên", "HV"),
 ]
@@ -48,23 +61,23 @@ ALL_CODENAMES = [item[1] for item in STANDARD_PERMISSIONS]
 
 GROUP_PERMISSION_MAP = {
     "ADMIN": ALL_CODENAMES,
-    "QLDT": [
-        "view_donvi", "add_donvi", "change_donvi", "export_donvi",
-        "view_chucvu", "add_chucvu", "change_chucvu",
-        "view_list_cbnv", "view_full_cbnv", "change_self_cbnv", "export_cbnv",
-        "view_course", "add_course", "change_course", "delete_course",
-    ],
     "GV": [
         "view_donvi", "export_donvi",
         "view_chucvu",
         "view_list_cbnv", "change_self_cbnv",
         "view_course", "add_course", "change_course",
+        "view_lesson", "add_lesson", "change_lesson", "delete_lesson",
+        "view_enrollment",
+        "manage_quiz", "view_quiz_scores",
     ],
     "HV": [
         "view_donvi",
         "view_chucvu",
         "view_list_cbnv", "change_self_cbnv",
         "view_course",
+        "view_lesson",
+        "view_enrollment", "add_enrollment",
+        "take_quiz",
     ],
 }
 

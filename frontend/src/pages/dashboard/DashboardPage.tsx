@@ -244,7 +244,7 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-main">{t('dashboard.phase2BannerTitle')}</h3>
-              <Badge variant="info" size="sm">{t('common.comingSoon')}</Badge>
+              <Badge variant="success" size="sm">{t('dashboard.phase2ActiveBadge')}</Badge>
             </div>
             <p className="text-sm text-secondary mt-1">{t('dashboard.phase2BannerDesc')}</p>
           </div>

@@ -270,14 +270,14 @@ class EmployeeSerializer(serializers.ModelSerializer):
 
 
 POSITION_DEFAULT_GROUP_CODES = {
-    "Hiệu trưởng / Giám đốc": ["QLDT"],
-    "Phó Hiệu trưởng / Phó Giám đốc": ["QLDT"],
-    "Trưởng Khoa / Giám đốc Trung tâm": ["QLDT"],
-    "Phó Khoa / Phó Giám đốc Trung tâm": ["QLDT"],
-    "Trưởng phòng Đào tạo": ["QLDT"],
-    "Phó phòng Đào tạo": ["QLDT"],
-    "Trưởng phòng": ["QLDT"],
-    "Phó phòng": ["QLDT"],
+    "Hiệu trưởng / Giám đốc": ["GV"],
+    "Phó Hiệu trưởng / Phó Giám đốc": ["GV"],
+    "Trưởng Khoa / Giám đốc Trung tâm": ["GV"],
+    "Phó Khoa / Phó Giám đốc Trung tâm": ["GV"],
+    "Trưởng phòng Đào tạo": ["GV"],
+    "Phó phòng Đào tạo": ["GV"],
+    "Trưởng phòng": ["GV"],
+    "Phó phòng": ["GV"],
     "Trưởng Bộ môn": ["GV"],
     "Giảng viên chính": ["GV"],
     "Giảng viên": ["GV"],

@@ -2,7 +2,6 @@ import { SupportedLanguage } from '@i18n/translate';
 
 const GROUP_NAME_EN: Record<string, string> = {
   'quản trị hệ thống': 'System Administrator',
-  'quản lý đào tạo': 'Training Manager',
   'giảng viên': 'Lecturer',
   'học viên / chuyên viên': 'Student / Staff',
 };
