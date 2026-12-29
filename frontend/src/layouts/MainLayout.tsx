@@ -14,6 +14,23 @@ interface MainLayoutProps {
   onToggleTheme?: () => void;
 }
 
+const SIDEBAR_PINNED_KEY = 'elearning_sidebar_pinned_v2';
+const SIDEBAR_OPEN_KEY = 'elearning_sidebar_open_v2';
+
+function getInitialDesktopPin(): boolean {
+  if (typeof window === 'undefined') return true;
+  const saved = localStorage.getItem(SIDEBAR_PINNED_KEY);
+  if (saved !== null) return saved === 'true';
+  return window.innerWidth >= 1024;
+}
+
+function getInitialSidebarOpen(): boolean {
+  if (typeof window === 'undefined') return true;
+  const saved = localStorage.getItem(SIDEBAR_OPEN_KEY);
+  if (saved !== null) return saved === 'true';
+  return window.innerWidth >= 1024;
+}
+
 export default function MainLayout({
   children,
   currentTheme,
@@ -28,18 +45,18 @@ export default function MainLayout({
     navigate(pageIdToPath(pageId));
   };
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => localStorage.getItem('elearning_sidebar_open') === 'true');
-  const [isSidebarPinned, setIsSidebarPinned] = useState<boolean>(() => localStorage.getItem('elearning_sidebar_pinned') === 'true');
+  const [isSidebarPinned, setIsSidebarPinned] = useState<boolean>(getInitialDesktopPin);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(getInitialSidebarOpen);
   const [isSidebarHovered, setIsSidebarHovered] = useState<boolean>(false);
   const hoverLeaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleTogglePinSidebar = () => {
     setIsSidebarPinned((prev) => {
       const next = !prev;
-      localStorage.setItem('elearning_sidebar_pinned', String(next));
+      localStorage.setItem(SIDEBAR_PINNED_KEY, String(next));
       if (next) {
         setIsSidebarOpen(true);
-        localStorage.setItem('elearning_sidebar_open', 'true');
+        localStorage.setItem(SIDEBAR_OPEN_KEY, 'true');
       }
       return next;
     });
@@ -49,15 +66,15 @@ export default function MainLayout({
     if (typeof window !== 'undefined' && window.innerWidth >= 1024 && isSidebarPinned) return;
     setIsSidebarOpen(false);
     setIsSidebarHovered(false);
-    localStorage.setItem('elearning_sidebar_open', 'false');
+    localStorage.setItem(SIDEBAR_OPEN_KEY, 'false');
   }, [isSidebarPinned]);
 
   const handleCollapseSidebar = () => {
     setIsSidebarPinned(false);
-    localStorage.setItem('elearning_sidebar_pinned', 'false');
+    localStorage.setItem(SIDEBAR_PINNED_KEY, 'false');
     setIsSidebarOpen(false);
     setIsSidebarHovered(false);
-    localStorage.setItem('elearning_sidebar_open', 'false');
+    localStorage.setItem(SIDEBAR_OPEN_KEY, 'false');
   };
 
   const handleItemNavigate = (pageId: ActivePageId) => {
@@ -67,9 +84,17 @@ export default function MainLayout({
       handleCloseSidebar();
     } else if (!isSidebarPinned) {
       setIsSidebarOpen(false);
-      localStorage.setItem('elearning_sidebar_open', 'false');
+      localStorage.setItem(SIDEBAR_OPEN_KEY, 'false');
     }
   };
+
+  useEffect(() => {
+    return () => {
+      if (hoverLeaveTimerRef.current) {
+        clearTimeout(hoverLeaveTimerRef.current);
+      }
+    };
+  }, []);
 
   const isEffectiveSidebarOpen = isSidebarPinned || isSidebarOpen || isSidebarHovered;
 
@@ -102,7 +127,7 @@ export default function MainLayout({
       <div
         className={`sidebar-slide-wrapper fixed inset-y-0 left-0 z-[1200] h-full bg-surface-elevated border-r border-subtle ${
           isEffectiveSidebarOpen
-            ? 'w-[248px] translate-x-0 pointer-events-auto shadow-2xl'
+            ? 'w-[248px] translate-x-0 pointer-events-auto shadow-2xl lg:shadow-none'
             : 'max-lg:-translate-x-full max-lg:pointer-events-none lg:w-[72px] lg:translate-x-0 lg:pointer-events-auto'
         }`}
         style={{ transition: 'width 160ms cubic-bezier(0.4, 0, 0.2, 1), transform 160ms cubic-bezier(0.4, 0, 0.2, 1)' }}
@@ -124,7 +149,7 @@ export default function MainLayout({
           isCollapsed={!isEffectiveSidebarOpen}
           onExpandSidebar={() => {
             setIsSidebarOpen(true);
-            localStorage.setItem('elearning_sidebar_open', 'true');
+            localStorage.setItem(SIDEBAR_OPEN_KEY, 'true');
           }}
           isPinned={isSidebarPinned}
           onTogglePin={handleTogglePinSidebar}
@@ -142,7 +167,13 @@ export default function MainLayout({
           onSelectTheme={onSelectTheme}
           onToggleTheme={onToggleTheme}
           isSidebarOpen={isEffectiveSidebarOpen}
-          onToggleSidebar={() => setIsSidebarOpen((p) => !p)}
+          onToggleSidebar={() => {
+            setIsSidebarOpen((p) => {
+              const next = !p;
+              localStorage.setItem(SIDEBAR_OPEN_KEY, String(next));
+              return next;
+            });
+          }}
           onNavigate={handleNavigate}
           activePage={currentActivePage}
           isScrolled={isScrolled}

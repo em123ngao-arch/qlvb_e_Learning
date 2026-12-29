@@ -255,3 +255,100 @@ html, body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(160, 160, 160, 0.45);
 }
+
+/* Minimalist Enterprise Login Surface (override claymorphism inputs/buttons for clean editorial look) */
+.login-clean-page {
+  background-color: #f6f8fb;
+}
+
+[data-theme='dark'] .login-clean-page {
+  background-color: #0b101b;
+}
+
+.login-clean-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme='dark'] .login-clean-card {
+  background-color: #121927;
+  border: 1px solid #1e293b;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.login-brand-mark {
+  background-color: #1e3a5f;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .login-brand-mark {
+  background-color: #2563eb;
+}
+
+.login-lang-switch {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+[data-theme='dark'] .login-lang-switch {
+  background-color: #121927;
+  border: 1px solid #1e293b;
+}
+
+.login-lang-active {
+  background-color: #1e3a5f;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .login-lang-active {
+  background-color: #2563eb;
+}
+
+.login-lang-idle {
+  color: #64748b;
+}
+
+.login-lang-idle:hover {
+  color: var(--text-main);
+}
+
+[data-ui-style='modern'] .login-clean-page input.login-clean-input {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  outline: none !important;
+}
+
+[data-ui-style='modern'][data-theme='dark'] .login-clean-page input.login-clean-input {
+  background: #0f172a !important;
+  border: 1px solid #334155 !important;
+}
+
+[data-ui-style='modern'] .login-clean-page input.login-clean-input:focus {
+  border-color: #1e3a5f !important;
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.14) !important;
+}
+
+[data-ui-style='modern'][data-theme='dark'] .login-clean-page input.login-clean-input:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}
+
+.login-clean-submit {
+  background-color: #1e3a5f;
+  color: #ffffff;
+}
+
+.login-clean-submit:hover {
+  background-color: #162c49;
+}
+
+[data-theme='dark'] .login-clean-submit {
+  background-color: #2563eb;
+}
+
+[data-theme='dark'] .login-clean-submit:hover {
+  background-color: #1d4ed8;
+}

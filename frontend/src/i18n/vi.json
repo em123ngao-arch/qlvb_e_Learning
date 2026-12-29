@@ -33,8 +33,28 @@
     "settings": "Cài đặt giao diện",
     "logout": "Đăng xuất"
   },
+  "sidebar": {
+    "collapsedAria": "Thanh điều hướng thu gọn",
+    "expandedAria": "Thanh điều hướng mở rộng",
+    "expand": "Mở rộng menu điều hướng",
+    "collapse": "Thu gọn menu về dải biểu tượng",
+    "pin": "Ghim cố định thanh điều hướng",
+    "unpin": "Bỏ ghim thanh điều hướng",
+    "onlineStatus": "Hệ thống trực tuyến",
+    "versionLabel": "Phiên bản v2.0"
+  },
+  "notifications": {
+    "title": "Thông báo hệ thống",
+    "markAllRead": "Đánh dấu đã đọc",
+    "tabs": {
+      "courses": "Khóa học",
+      "staff": "Nhân sự mới"
+    },
+    "viewAllCourses": "Xem tất cả khóa học »",
+    "viewAllStaff": "Xem danh sách CBNV »"
+  },
   "footer": {
-    "copyright": "© {{year}} ITC E-Learning. Thiết kế theo chuẩn App Shell QLVB."
+    "copyright": "© {{year}} Trường Cao đẳng Công nghệ Thông tin TP.HCM (ITC)."
   },
   "navigation": {
     "dashboard": "Trang Chủ",
@@ -61,22 +81,20 @@
     "settings": { "title": "Cài Đặt Hệ Thống" }
   },
   "auth": {
-    "title": "Đăng Nhập Hệ Thống",
-    "subtitle": "Cổng đào tạo trực tuyến & quản trị nhân sự tập trung",
+    "orgShortName": "Cao đẳng CNTT TP.HCM",
+    "title": "Đăng nhập",
+    "subtitle": "Sử dụng tài khoản nhà trường cấp để tiếp tục.",
     "usernameLabel": "Tên đăng nhập hoặc Email",
     "usernamePlaceholder": "Nhập tên đăng nhập hoặc email",
     "passwordLabel": "Mật khẩu",
     "passwordPlaceholder": "Nhập mật khẩu",
-    "submit": "Đăng Nhập",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "submit": "Đăng nhập",
     "submitting": "Đang xác thực...",
     "invalidCredentials": "Tên đăng nhập hoặc mật khẩu không chính xác.",
     "networkError": "Không thể kết nối đến máy chủ. Vui lòng kiểm tra Backend.",
-    "sessionExpired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.",
-    "bannerTitle": "Nền Tảng E-Learning Tập Trung",
-    "bannerDesc": "Quản lý cơ cấu Khối/Phòng ban, Chức vụ, Hồ sơ Cán bộ Nhân viên, Phân quyền RBAC và lộ trình Khóa học trực tuyến.",
-    "feature1": "Cơ cấu tổ chức 2 cấp & Danh bạ nhân sự chuẩn hóa",
-    "feature2": "Phân quyền RBAC dạng ma trận theo từng phân hệ",
-    "feature3": "Giao diện Sáng / Tối Claymorphism 3D hiện đại"
+    "sessionExpired": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại."
   },
   "dashboard": {
     "welcome": "Xin chào, {{name}}",

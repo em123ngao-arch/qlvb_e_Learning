@@ -3,6 +3,7 @@ import { useTranslation } from '@i18n/translate';
 import { MAIN_MODULES } from '@lib/constants';
 import { ActivePageId } from '@app-types/navigation';
 import { ThemeMode } from '@app-types/theme';
+import NotificationStreams from './NotificationStreams';
 import ThemeSelector from './ThemeSelector';
 import LanguageSwitcher from './LanguageSwitcher';
 import UserDropdown from './UserDropdown';
@@ -19,6 +20,12 @@ interface AppHeaderProps {
   onScrollToTop?: () => void;
 }
 
+const ACCOUNT_ICONS: Record<string, string> = {
+  profile: 'fa-user-gear',
+  password: 'fa-key',
+  settings: 'fa-gear',
+};
+
 export default function AppHeader({
   currentTheme,
   onSelectTheme,
@@ -33,7 +40,14 @@ export default function AppHeader({
   const { t } = useTranslation();
 
   const activeModule = MAIN_MODULES.find((m) => m.subItems.some((s) => s.id === activePage));
+  const moduleLabel = activeModule
+    ? (t(`navigation.${activeModule.id}`) !== `navigation.${activeModule.id}`
+        ? t(`navigation.${activeModule.id}`)
+        : activeModule.label)
+    : '';
   const pageTitle = activePage ? t(`pages.${activePage}.title`) : t('navigation.dashboard');
+  const activeIcon =
+    (activePage && ACCOUNT_ICONS[activePage]) || activeModule?.icon || 'fa-gauge-high';
 
   return (
     <header className="h-16 px-4 bg-header border-b border-subtle flex items-center justify-between shrink-0 z-30 backdrop-blur-md">
@@ -61,26 +75,40 @@ export default function AppHeader({
         )}
       </div>
 
-      {/* Middle: Compact Breadcrumb when scrolled */}
+      {/* Middle: QLVB-style Breadcrumb with Module Icon Box */}
       <div className="hidden lg:flex flex-1 items-center justify-start min-w-0 px-4 overflow-hidden">
-        {isScrolled && activePage && (
-          <div className="flex items-center gap-2 text-sm text-secondary animate-fade-in truncate">
+        {activePage && (
+          <div className="flex items-center gap-2.5 text-sm text-secondary min-w-0 truncate">
+            <button
+              type="button"
+              onClick={isScrolled ? onScrollToTop : () => onNavigate?.(activeModule?.defaultPage || 'dashboard')}
+              className="w-8 h-8 rounded-xl bg-primary-subtle text-primary flex items-center justify-center text-xs shrink-0 hover:opacity-85 transition-opacity cursor-pointer"
+              title={isScrolled ? pageTitle : moduleLabel || pageTitle}
+            >
+              <i className={`fa-solid ${activeIcon}`} />
+            </button>
             <button
               type="button"
               onClick={() => onNavigate?.('dashboard')}
-              className="hover:text-primary font-medium cursor-pointer"
+              className="hover:text-primary font-medium cursor-pointer shrink-0"
             >
               {t('navigation.dashboard')}
             </button>
-            {activeModule && activePage !== 'dashboard' && (
+            {activeModule && activePage !== 'dashboard' && moduleLabel && moduleLabel !== pageTitle && (
               <>
-                <i className="fa-solid fa-angle-right text-xs text-muted" />
-                <span className="truncate">{activeModule.label}</span>
+                <i className="fa-solid fa-angle-right text-xs text-muted shrink-0" />
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.(activeModule.defaultPage)}
+                  className="hover:text-primary font-medium truncate cursor-pointer"
+                >
+                  {moduleLabel}
+                </button>
               </>
             )}
             {activePage !== 'dashboard' && (
               <>
-                <i className="fa-solid fa-angle-right text-xs text-muted" />
+                <i className="fa-solid fa-angle-right text-xs text-muted shrink-0" />
                 <button
                   type="button"
                   onClick={onScrollToTop}
@@ -94,8 +122,9 @@ export default function AppHeader({
         )}
       </div>
 
-      {/* Right: Theme, Language, User */}
+      {/* Right: Notifications, Theme, Language, User */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <NotificationStreams />
         <ThemeSelector
           currentTheme={currentTheme}
           onSelectTheme={onSelectTheme}

@@ -33,8 +33,28 @@
     "settings": "Appearance Settings",
     "logout": "Sign Out"
   },
+  "sidebar": {
+    "collapsedAria": "Collapsed navigation rail",
+    "expandedAria": "Expanded navigation sidebar",
+    "expand": "Expand navigation menu",
+    "collapse": "Collapse to icon rail",
+    "pin": "Pin navigation sidebar",
+    "unpin": "Unpin navigation sidebar",
+    "onlineStatus": "System online",
+    "versionLabel": "Version v2.0"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "tabs": {
+      "courses": "Courses",
+      "staff": "New Staff"
+    },
+    "viewAllCourses": "View all courses »",
+    "viewAllStaff": "View staff directory »"
+  },
   "footer": {
-    "copyright": "© {{year}} ITC E-Learning. Built with QLVB App Shell Architecture."
+    "copyright": "© {{year}} HCMC Information Technology College (ITC)."
   },
   "navigation": {
     "dashboard": "Dashboard",
@@ -61,22 +81,20 @@
     "settings": { "title": "System Settings" }
   },
   "auth": {
-    "title": "Sign In",
-    "subtitle": "Online learning & centralized HR portal",
+    "orgShortName": "HCMC Information Technology College",
+    "title": "Sign in",
+    "subtitle": "Sign in with your school account to continue.",
     "usernameLabel": "Username or Email",
     "usernamePlaceholder": "Enter username or email",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Enter password",
-    "submit": "Sign In",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
     "submitting": "Signing in...",
     "invalidCredentials": "Invalid username or password.",
     "networkError": "Cannot reach backend server.",
-    "sessionExpired": "Session expired. Please sign in again.",
-    "bannerTitle": "Centralized E-Learning Platform",
-    "bannerDesc": "Manage Blocks & Departments, Positions, Staff Profiles, RBAC Matrix, and Online Courses.",
-    "feature1": "2-tier Organization Structure & Staff Directory",
-    "feature2": "Module-grouped RBAC Permission Matrix",
-    "feature3": "Modern Clean Light / Sleek Dark Claymorphism UI"
+    "sessionExpired": "Session expired. Please sign in again."
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
